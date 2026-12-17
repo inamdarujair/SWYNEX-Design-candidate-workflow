@@ -1,0 +1,25 @@
+application_id,role,status,submitted_date,reviewer_role,validation_result,validation_notes
+APPLICATION-0001,owner,pending,Submitted Date 1,recruiter,PASS,submitted_date_not_iso_placeholder_preserved
+APPLICATION-0002,agent,pending,Submitted Date 2,viewer,PASS,submitted_date_not_iso_placeholder_preserved
+APPLICATION-0003,owner,pending,Submitted Date 3,viewer,PASS,submitted_date_not_iso_placeholder_preserved
+APPLICATION-0004,requester,closed,Submitted Date 4,recruiter,PASS,submitted_date_not_iso_placeholder_preserved
+APPLICATION-0005,agent,closed,Submitted Date 5,viewer,PASS,submitted_date_not_iso_placeholder_preserved
+APPLICATION-0006,requester,pending,Submitted Date 1,recruiter,PASS,submitted_date_not_iso_placeholder_preserved
+APPLICATION-0007,owner,closed,Submitted Date 2,recruiter,PASS,submitted_date_not_iso_placeholder_preserved
+APPLICATION-0008,agent,pending,Submitted Date 3,recruiter,PASS,submitted_date_not_iso_placeholder_preserved
+APPLICATION-0009,agent,pending,Submitted Date 4,recruiter,PASS,submitted_date_not_iso_placeholder_preserved
+APPLICATION-0010,requester,closed,Submitted Date 5,viewer,PASS,submitted_date_not_iso_placeholder_preserved
+APPLICATION-0011,agent,open,Submitted Date 1,recruiter,PASS,submitted_date_not_iso_placeholder_preserved
+APPLICATION-0012,owner,closed,Submitted Date 2,recruiter,PASS,submitted_date_not_iso_placeholder_preserved
+APPLICATION-0013,owner,pending,Submitted Date 3,recruiter,PASS,submitted_date_not_iso_placeholder_preserved
+APPLICATION-0014,requester,pending,Submitted Date 4,recruiter,PASS,submitted_date_not_iso_placeholder_preserved
+APPLICATION-0015,owner,open,Submitted Date 5,viewer,PASS,submitted_date_not_iso_placeholder_preserved
+APPLICATION-0016,owner,open,Submitted Date 1,recruiter,PASS,submitted_date_not_iso_placeholder_preserved
+APPLICATION-0017,owner,open,Submitted Date 2,recruiter,PASS,submitted_date_not_iso_placeholder_preserved
+APPLICATION-0018,requester,open,Submitted Date 3,recruiter,PASS,submitted_date_not_iso_placeholder_preserved
+APPLICATION-0019,agent,pending,Submitted Date 4,viewer,PASS,submitted_date_not_iso_placeholder_preserved
+APPLICATION-0020,requester,open,Submitted Date 5,recruiter,PASS,submitted_date_not_iso_placeholder_preserved
+APPLICATION-0021,agent,pending,Submitted Date 1,viewer,PASS,submitted_date_not_iso_placeholder_preserved
+APPLICATION-0022,owner,open,Submitted Date 2,recruiter,PASS,submitted_date_not_iso_placeholder_preserved
+APPLICATION-0023,agent,open,Submitted Date 3,viewer,PASS,submitted_date_not_iso_placeholder_preserved
+APPLICATION-0024,owner,open,Submitted Date 4,viewer,PASS,submitted_date_not_iso_placeholder_preserved

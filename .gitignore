@@ -1,0 +1,16 @@
+# Dependencies
+node_modules/
+
+# Build outputs
+dist/
+.vite/
+
+# Python cache
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Logs & OS
+*.log
+.DS_Store
+Thumbs.db

@@ -1,0 +1,24 @@
+Recruitment portal validation evidence
+======================================
+T01 Normal input: PASS — 24/24 records have all required fields and allowed categorical values; 24 date values are placeholders and explicitly flagged, not converted.
+T02 Missing input: PASS — rejected: missing required fields role, status, submitted_date, reviewer_role
+T03 Permission constraint: PASS — denied as expected: DENIED: only recruiter can change status
+
+Dataset run:
+{
+  "input_file": "data/practice-data-original.csv",
+  "records": 24,
+  "valid_structure_records": 24,
+  "records_with_errors": 0,
+  "records_with_date_warnings": 24,
+  "note": "All supplied placeholder dates were preserved and flagged; they were not silently converted."
+}
+
+Observed source limitation: all 24 submitted_date values are strings like 'Submitted Date 1' through 'Submitted Date 5'.
+The data dictionary describes submitted_date as ISO date/time. Values were preserved and flagged; no dates were fabricated.
+
+Automated workflow permission tests:
+PASS test_recruiter_can_move_pending_to_closed
+PASS test_viewer_cannot_change_status
+PASS test_closed_is_terminal
+3 workflow permission tests passed.

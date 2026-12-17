@@ -1,0 +1,50 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Simulated Recruitment Application",
+  "type": "object",
+  "required": [
+    "application_id",
+    "role",
+    "status",
+    "submitted_date",
+    "reviewer_role"
+  ],
+  "properties": {
+    "application_id": {
+      "type": "string",
+      "pattern": "^APPLICATION-[0-9]{4}$",
+      "description": "Synthetic identifier; preserve as text."
+    },
+    "role": {
+      "type": "string",
+      "enum": [
+        "owner",
+        "agent",
+        "requester"
+      ],
+      "description": "Fictional practice role label; semantics are not defined by source."
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "open",
+        "pending",
+        "closed"
+      ],
+      "description": "Source status value; preserved exactly."
+    },
+    "submitted_date": {
+      "type": "string",
+      "description": "Source dictionary says ISO date/time, but supplied values are placeholders such as 'Submitted Date 1'; do not parse as dates."
+    },
+    "reviewer_role": {
+      "type": "string",
+      "enum": [
+        "recruiter",
+        "viewer"
+      ],
+      "description": "Reviewer access label."
+    }
+  },
+  "additionalProperties": false
+}

@@ -1,0 +1,8 @@
+{
+  "input_file": "data\\practice-data-original.csv",
+  "records": 24,
+  "valid_structure_records": 24,
+  "records_with_errors": 0,
+  "records_with_date_warnings": 24,
+  "note": "All supplied placeholder dates were preserved and flagged; they were not silently converted."
+}

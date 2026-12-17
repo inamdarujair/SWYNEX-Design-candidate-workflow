@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Recruitment Workflow Demo</title>
+<style>
+:root{font-family:Inter,Segoe UI,Arial,sans-serif;color:#17211f;background:#f4f7f6}
+body{margin:0}header{background:#123d36;color:white;padding:26px 5vw}header small{opacity:.75;letter-spacing:.12em}
+main{max-width:1100px;margin:28px auto;padding:0 20px}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.card{background:white;border:1px solid #e2e9e6;border-radius:14px;padding:18px;box-shadow:0 4px 16px #163a3210}
+.num{font-size:28px;font-weight:750;margin-top:7px}.muted{color:#62736e;font-size:13px}
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;margin:18px 0}.toolbar input,.toolbar select,.toolbar button{padding:10px 12px;border:1px solid #d5dfdb;border-radius:9px;background:white}
+button{cursor:pointer}table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;padding:12px 10px;border-bottom:1px solid #edf1ef}
+th{color:#62736e;font-size:12px;text-transform:uppercase;letter-spacing:.06em}.pill{padding:4px 9px;border-radius:30px;background:#e8f2ef;font-size:12px}
+.pending{background:#fff3d9}.closed{background:#fce8e7}.action{border:0;background:#146b5c;color:white;border-radius:8px;padding:7px 10px}
+.note{margin-top:18px;line-height:1.55}.footer{margin:24px 0;color:#6a7773;font-size:12px}
+@media(max-width:700px){.stats{grid-template-columns:1fr}table{font-size:12px}th,td{padding:8px 5px}}
+</style></head><body>
+<header><small>SIMULATED RECRUITMENT PORTAL</small><h1>Candidate workflow dashboard</h1><div>Practice dataset · 24 synthetic applications · Local demo</div></header>
+<main>
+<div class="stats">
+<div class="card"><div class="muted">Total applications</div><div class="num" id="total">24</div></div>
+<div class="card"><div class="muted">Pending review</div><div class="num" id="pending">—</div></div>
+<div class="card"><div class="muted">Open applications</div><div class="num" id="open">—</div></div>
+</div>
+<div class="toolbar">
+<input id="search" placeholder="Search application ID…" aria-label="Search">
+<select id="filter"><option value="">All statuses</option><option>open</option><option>pending</option><option>closed</option></select>
+<select id="actor"><option value="recruiter">Recruiter demo</option><option value="viewer">Viewer demo (read-only)</option></select>
+</div>
+<div class="card" style="overflow:auto"><table><thead><tr><th>Application ID</th><th>Role</th><th>Status</th><th>Reviewer</th><th>Submitted date</th><th>Action</th></tr></thead><tbody id="rows"></tbody></table></div>
+<div class="card note"><b>Workflow permissions</b><p>Recruiter can move open ↔ pending, or close an open/pending application. Closed is terminal. Viewer can read records only. The demo applies changes in browser memory only; refresh resets the sample data.</p><b>Data limitation</b><p>The supplied file uses placeholder dates (“Submitted Date 1” etc.), although the dictionary describes ISO date/time. Original values are preserved and not fabricated.</p></div>
+<div class="footer">Fictional training data only. No production accounts or real candidate records.</div>
+</main>
+<script>
+const data=[{"application_id": "APPLICATION-0001", "role": "owner", "status": "pending", "submitted_date": "Submitted Date 1", "reviewer_role": "recruiter"}, {"application_id": "APPLICATION-0002", "role": "agent", "status": "pending", "submitted_date": "Submitted Date 2", "reviewer_role": "viewer"}, {"application_id": "APPLICATION-0003", "role": "owner", "status": "pending", "submitted_date": "Submitted Date 3", "reviewer_role": "viewer"}, {"application_id": "APPLICATION-0004", "role": "requester", "status": "closed", "submitted_date": "Submitted Date 4", "reviewer_role": "recruiter"}, {"application_id": "APPLICATION-0005", "role": "agent", "status": "closed", "submitted_date": "Submitted Date 5", "reviewer_role": "viewer"}, {"application_id": "APPLICATION-0006", "role": "requester", "status": "pending", "submitted_date": "Submitted Date 1", "reviewer_role": "recruiter"}, {"application_id": "APPLICATION-0007", "role": "owner", "status": "closed", "submitted_date": "Submitted Date 2", "reviewer_role": "recruiter"}, {"application_id": "APPLICATION-0008", "role": "agent", "status": "pending", "submitted_date": "Submitted Date 3", "reviewer_role": "recruiter"}, {"application_id": "APPLICATION-0009", "role": "agent", "status": "pending", "submitted_date": "Submitted Date 4", "reviewer_role": "recruiter"}, {"application_id": "APPLICATION-0010", "role": "requester", "status": "closed", "submitted_date": "Submitted Date 5", "reviewer_role": "viewer"}, {"application_id": "APPLICATION-0011", "role": "agent", "status": "open", "submitted_date": "Submitted Date 1", "reviewer_role": "recruiter"}, {"application_id": "APPLICATION-0012", "role": "owner", "status": "closed", "submitted_date": "Submitted Date 2", "reviewer_role": "recruiter"}, {"application_id": "APPLICATION-0013", "role": "owner", "status": "pending", "submitted_date": "Submitted Date 3", "reviewer_role": "recruiter"}, {"application_id": "APPLICATION-0014", "role": "requester", "status": "pending", "submitted_date": "Submitted Date 4", "reviewer_role": "recruiter"}, {"application_id": "APPLICATION-0015", "role": "owner", "status": "open", "submitted_date": "Submitted Date 5", "reviewer_role": "viewer"}, {"application_id": "APPLICATION-0016", "role": "owner", "status": "open", "submitted_date": "Submitted Date 1", "reviewer_role": "recruiter"}, {"application_id": "APPLICATION-0017", "role": "owner", "status": "open", "submitted_date": "Submitted Date 2", "reviewer_role": "recruiter"}, {"application_id": "APPLICATION-0018", "role": "requester", "status": "open", "submitted_date": "Submitted Date 3", "reviewer_role": "recruiter"}, {"application_id": "APPLICATION-0019", "role": "agent", "status": "pending", "submitted_date": "Submitted Date 4", "reviewer_role": "viewer"}, {"application_id": "APPLICATION-0020", "role": "requester", "status": "open", "submitted_date": "Submitted Date 5", "reviewer_role": "recruiter"}, {"application_id": "APPLICATION-0021", "role": "agent", "status": "pending", "submitted_date": "Submitted Date 1", "reviewer_role": "viewer"}, {"application_id": "APPLICATION-0022", "role": "owner", "status": "open", "submitted_date": "Submitted Date 2", "reviewer_role": "recruiter"}, {"application_id": "APPLICATION-0023", "role": "agent", "status": "open", "submitted_date": "Submitted Date 3", "reviewer_role": "viewer"}, {"application_id": "APPLICATION-0024", "role": "owner", "status": "open", "submitted_date": "Submitted Date 4", "reviewer_role": "viewer"}];
+const transitions={open:["pending","closed"],pending:["open","closed"],closed:[]};
+const $=id=>document.getElementById(id);
+function render(){
+ const q=$("search").value.toLowerCase(), f=$("filter").value, actor=$("actor").value;
+ const rows=data.filter(x=>x.application_id.toLowerCase().includes(q)&&(!f||x.status===f));
+ $("total").textContent=data.length;
+ $("pending").textContent=data.filter(x=>x.status==="pending").length;
+ $("open").textContent=data.filter(x=>x.status==="open").length;
+ $("rows").innerHTML=rows.map(x=>`<tr><td><b>${x.application_id}</b></td><td>${x.role}</td><td><span class="pill ${x.status}">${x.status}</span></td><td>${x.reviewer_role}</td><td>${x.submitted_date}</td><td>${actor==="recruiter"&&transitions[x.status].length?`<select data-id="${x.application_id}" class="next">${transitions[x.status].map(s=>`<option>${s}</option>`).join("")}</select> <button class="action" data-change="${x.application_id}">Update</button>`:"<span class='muted'>Read only</span>"}</td></tr>`).join("");
+ document.querySelectorAll("[data-change]").forEach(b=>b.onclick=()=>{const id=b.dataset.change;const next=document.querySelector(`select[data-id="${id}"]`).value;const item=data.find(x=>x.application_id===id);if(actor!=="recruiter"||!transitions[item.status].includes(next)){alert("Transition denied");return;}item.status=next;render();});
+}
+["search","filter","actor"].forEach(id=>$(id).addEventListener("input",render));render();
+</script></body></html>

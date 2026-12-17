@@ -1,0 +1,4 @@
+test_id,test_case,expected,observed,pass_fail,evidence
+T01,Normal input (24 supplied records),All required columns/values accepted; preserve placeholder date warning,"PASS — 24/24 records have all required fields and allowed categorical values; 24 date values are placeholders and explicitly flagged, not converted.",PASS,output/processed-applications.csv; output/validation-summary.json
+T02,Missing required input fields,Reject record and identify missing required fields,"PASS — rejected: missing required fields role, status, submitted_date, reviewer_role",PASS,evidence/validation-run.txt
+T03,Permission constraint: viewer attempts pending -> closed,Deny transition; viewer is read-only,PASS — denied as expected: DENIED: only recruiter can change status,PASS,evidence/validation-run.txt
