@@ -1,0 +1,286 @@
+=== Health Check ===
+GET /api/health -> HTTP 200
+{
+  "status": "ok",
+  "service": "recruitment-portal-api",
+  "records": 24
+}
+
+=== List All Applications (Baseline) ===
+GET /api/applications -> HTTP 200
+{
+  "count": 24,
+  "records": [
+    {
+      "application_id": "APPLICATION-0001",
+      "role": "owner",
+      "status": "pending",
+      "submitted_date": "Submitted Date 1",
+      "reviewer_role": "recruiter"
+    },
+    {
+      "application_id": "APPLICATION-0002",
+      "role": "agent",
+      "status": "pending",
+      "submitted_date": "Submitted Date 2",
+      "reviewer_role": "viewer"
+    },
+    {
+      "application_id": "APPLICATION-0003",
+      "role": "owner",
+      "status": "pending",
+      "submitted_date": "Submitted Date 3",
+      "reviewer_role": "viewer"
+    },
+    {
+      "application_id": "APPLICATION-0004",
+      "role": "requester",
+      "status": "closed",
+      "submitted_date": "Submitted Date 4",
+      "reviewer_role": "recruiter"
+    },
+    {
+      "application_id": "APPLICATION-0005",
+      "role": "agent",
+      "status": "closed",
+      "submitted_date": "Submitted Date 5",
+      "reviewer_role": "viewer"
+    },
+    {
+      "application_id": "APPLICATION-0006",
+      "role": "requester",
+      "status": "pending",
+      "submitted_date": "Submitted Date 1",
+      "reviewer_role": "recruiter"
+    },
+    {
+      "application_id": "APPLICATION-0007",
+      "role": "owner",
+      "status": "closed",
+      "submitted_date": "Submitted Date 2",
+      "reviewer_role": "recruiter"
+    },
+    {
+      "application_id": "APPLICATION-0008",
+      "role": "agent",
+      "status": "pending",
+      "submitted_date": "Submitted Date 3",
+      "reviewer_role": "recruiter"
+    },
+    {
+      "application_id": "APPLICATION-0009",
+      "role": "agent",
+      "status": "pending",
+      "submitted_date": "Submitted Date 4",
+      "reviewer_role": "recruiter"
+    },
+    {
+      "application_id": "APPLICATION-0010",
+      "role": "requester",
+      "status": "closed",
+      "submitted_date": "Submitted Date 5",
+      "reviewer_role": "viewer"
+    },
+    {
+      "application_id": "APPLICATION-0011",
+      "role": "agent",
+      "status": "open",
+      "submitted_date": "Submitted Date 1",
+      "reviewer_role": "recruiter"
+    },
+    {
+      "application_id": "APPLICATION-0012",
+      "role": "owner",
+      "status": "closed",
+      "submitted_date": "Submitted Date 2",
+      "reviewer_role": "recruiter"
+    },
+    {
+      "application_id": "APPLICATION-0013",
+      "role": "owner",
+      "status": "pending",
+      "submitted_date": "Submitted Date 3",
+      "reviewer_role": "recruiter"
+    },
+    {
+      "application_id": "APPLICATION-0014",
+      "role": "requester",
+      "status": "pending",
+      "submitted_date": "Submitted Date 4",
+      "reviewer_role": "recruiter"
+    },
+    {
+      "application_id": "APPLICATION-0015",
+      "role": "owner",
+      "status": "open",
+      "submitted_date": "Submitted Date 5",
+      "reviewer_role": "viewer"
+    },
+    {
+      "application_id": "APPLICATION-0016",
+      "role": "owner",
+      "status": "open",
+      "submitted_date": "Submitted Date 1",
+      "reviewer_role": "recruiter"
+    },
+    {
+      "application_id": "APPLICATION-0017",
+      "role": "owner",
+      "status": "open",
+      "submitted_date": "Submitted Date 2",
+      "reviewer_role": "recruiter"
+    },
+    {
+      "application_id": "APPLICATION-0018",
+      "role": "requester",
+      "status": "open",
+      "submitted_date": "Submitted Date 3",
+      "reviewer_role": "recruiter"
+    },
+    {
+      "application_id": "APPLICATION-0019",
+      "role": "agent",
+      "status": "pending",
+      "submitted_date": "Submitted Date 4",
+      "reviewer_role": "viewer"
+    },
+    {
+      "application_id": "APPLICATION-0020",
+      "role": "requester",
+      "status": "open",
+      "submitted_date": "Submitted Date 5",
+      "reviewer_role": "recruiter"
+    },
+    {
+      "application_id": "APPLICATION-0021",
+      "role": "agent",
+      "status": "pending",
+      "submitted_date": "Submitted Date 1",
+      "reviewer_role": "viewer"
+    },
+    {
+      "application_id": "APPLICATION-0022",
+      "role": "owner",
+      "status": "open",
+      "submitted_date": "Submitted Date 2",
+      "reviewer_role": "recruiter"
+    },
+    {
+      "application_id": "APPLICATION-0023",
+      "role": "agent",
+      "status": "open",
+      "submitted_date": "Submitted Date 3",
+      "reviewer_role": "viewer"
+    },
+    {
+      "application_id": "APPLICATION-0024",
+      "role": "owner",
+      "status": "open",
+      "submitted_date": "Submitted Date 4",
+      "reviewer_role": "viewer"
+    }
+  ],
+  "note": "Synthetic practice dataset; placeholder submitted_date values are preserved as supplied."
+}
+
+=== Get Single Application (APPLICATION-0001) ===
+GET /api/applications/APPLICATION-0001 -> HTTP 200
+{
+  "record": {
+    "application_id": "APPLICATION-0001",
+    "role": "owner",
+    "status": "pending",
+    "submitted_date": "Submitted Date 1",
+    "reviewer_role": "recruiter"
+  },
+  "warnings": [
+    "submitted_date_not_iso_placeholder_preserved"
+  ]
+}
+
+=== T01: Create Valid Application (APPLICATION-0025) ===
+POST /api/applications -> HTTP 201
+{
+  "message": "Application created",
+  "record": {
+    "application_id": "APPLICATION-0025",
+    "role": "requester",
+    "status": "pending",
+    "submitted_date": "2026-12-19",
+    "reviewer_role": "recruiter"
+  },
+  "warnings": []
+}
+
+=== T02: Reject Empty Payload ===
+POST /api/applications -> HTTP 400
+{
+  "error": "Empty or missing application payload",
+  "details": [
+    "missing_required:application_id",
+    "missing_required:role",
+    "missing_required:status",
+    "missing_required:submitted_date",
+    "missing_required:reviewer_role"
+  ]
+}
+
+=== Duplicate ID Rejection (APPLICATION-0001) ===
+POST /api/applications -> HTTP 409
+{
+  "error": "Duplicate application_id",
+  "details": [
+    "duplicate_application_id"
+  ]
+}
+
+=== Recruiter Valid Status Update (APPLICATION-0001 pending -> open) ===
+PATCH /api/applications/APPLICATION-0001/status -> HTTP 200
+{
+  "message": "ACCEPTED: pending->open",
+  "actor_role": "recruiter",
+  "record": {
+    "application_id": "APPLICATION-0001",
+    "role": "owner",
+    "status": "open",
+    "submitted_date": "Submitted Date 1",
+    "reviewer_role": "recruiter"
+  }
+}
+
+=== T03: Viewer Unauthorized Update (APPLICATION-0002 pending -> closed) ===
+PATCH /api/applications/APPLICATION-0002/status -> HTTP 403
+{
+  "error": "DENIED: only recruiter can change status",
+  "actor_role": "viewer",
+  "application_id": "APPLICATION-0002",
+  "current_status": "pending",
+  "requested_status": "closed"
+}
+
+=== Terminal Closed Update Rejection (APPLICATION-0004 closed -> open) ===
+PATCH /api/applications/APPLICATION-0004/status -> HTTP 409
+{
+  "error": "DENIED: transition closed->open not allowed",
+  "actor_role": "recruiter",
+  "application_id": "APPLICATION-0004",
+  "current_status": "closed",
+  "requested_status": "open"
+}
+
+=== Invalid Status Rejection (APPLICATION-0001 -> approved) ===
+PATCH /api/applications/APPLICATION-0001/status -> HTTP 400
+{
+  "error": "DENIED: unknown status",
+  "actor_role": "recruiter",
+  "application_id": "APPLICATION-0001",
+  "current_status": "open",
+  "requested_status": "approved"
+}
+
+=== Reset Store to Baseline 24 Records ===
+POST /api/reset -> HTTP 200
+{
+  "message": "Reset to original 24 synthetic records",
+  "count": 24
+}

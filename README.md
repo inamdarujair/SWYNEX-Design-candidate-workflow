@@ -1,61 +1,89 @@
-# Simulated Recruitment Portal — Candidate & Recruiter Workflow
+# Simulated Recruitment Portal — Candidate Workflow & Application API
 
-A complete, GitHub-ready Recruitment Portal built with **React + Vite + Tailwind CSS** alongside a reproducible **Python** dataset validator, strictly following the supplied project assignment files, JSON Schema, and workflow specifications.
+A complete, GitHub-ready Recruitment Portal covering **Task 01 (Candidate & Recruiter Workflow UI)** and **Task 02 (Node.js + Express Application REST API)**, strictly aligned with the supplied assignment files, JSON Schema, and synthetic 24-record dataset.
 
 ## Deliverables
+
+### Task 01 — Candidate Workflow & Dashboard
 - **Interactive Web Portal (`src/App.jsx`, `src/portal/`)**:
   - **Recruiter Dashboard**: Application KPIs (`24` total, `9` open, `10` pending, `5` closed), active review queue, quick status transitions, and live workflow audit log.
   - **Candidate Portal**: Conceptual candidate lifecycle (`draft -> submitted -> awaiting_review -> decision_recorded -> closed`), schema-validated synthetic application submission, and status tracker.
-  - **Applications Directory**: Search by ID/date, filter by `status`, `role`, and `reviewer_role`, placeholder date flags, and filtered CSV export.
-  - **Application Detail Page**: Full 5-field inspection, schema validation status, conceptual state mapping, transition controls, and per-record audit trail.
+  - **Applications Directory & Detail**: Search/filter by `status`, `role`, `reviewer_role`, placeholder date flags, filtered CSV export, and per-record detail view.
   - **Validation & Schema View**: Live 6-case validation runner (`T01`–`T06`), custom JSON record tester, and `schema.json` reference.
 - **Workflow & Schema Documentation**: `workflow.md`, `schema.json`
-- **Supplied Inputs (unchanged)**: `data/practice-data-original.csv`, `data/mock-input.json`, `data/data-dictionary.csv`, `data/validation-template.csv`, `data/submission-checklist.pdf`, `demo.html`
 - **Python Validator & Tests**: `src/validate_dataset.py`, `src/test_workflow.py`
-- **Outputs & Evidence**: `output/processed-applications.csv`, `output/validation-results.csv`, `output/validation-summary.json`, `evidence/validation-run.txt`, `evidence/portal-recruiter-dashboard.png`
+
+### Task 02 — Build Application API
+- **REST API (`server/app.js`, `server/index.js`, `server/store.js`)**:
+  - `POST /api/applications` — Create a new synthetic application (`201`, `400`, `409`).
+  - `GET /api/applications` — List and filter applications (`200`).
+  - `GET /api/applications/:id` — Retrieve one application (`200`, `404`).
+  - `PATCH /api/applications/:id/status` — Enforce `recruiter`/`viewer` permissions and state transitions (`200`, `400`, `403`, `404`, `409`).
+  - `GET /api/health` & `POST /api/reset` — Health check and local testing utility to reset [output/api-applications.json](output/api-applications.json) to the 24 baseline records (not a production endpoint).
+- **API Documentation**: `API.md`
+- **API Tests & Live Verification**: `server/api.test.js`, `server/verify-live-api.mjs`
+- **Task 02 Validation Outputs & Evidence**: `output/task02-validation-results.csv`, `output/api-applications.json`, `evidence/api-test-run.txt`
+
+### Supplied Inputs (Unchanged)
+- Task 01: `data/practice-data-original.csv`, `data/mock-input.json`, `data/data-dictionary.csv`, `data/validation-template.csv`, `data/submission-checklist.pdf`, `demo.html`
+- Task 02: `Task 2/practice-data (1).csv`, `Task 2/mock-input (1).json`, `Task 2/data-dictionary (1).csv`, `Task 2/validation-template (1).csv`, `Task 2/task-brief (2).pdf`, `Task 2/learning-guide (1).pdf`, `Task 2/submission-checklist (1).pdf`
+
+---
 
 ## Setup & Run
 
-### 1. Web Portal (React + Vite + Tailwind CSS)
-Requirements: Node.js 18+ and npm.
+Requirements: **Node.js 18+** and **npm** (plus **Python 3.9+** & `pandas` for the Python validator).
+
 ```bash
 npm install
+```
+
+### Run the Task 02 REST API (`http://localhost:3001`)
+```bash
+npm run api
+```
+Run the live HTTP endpoint verification script (saves output to `evidence/api-test-run.txt`):
+```bash
+node server/verify-live-api.mjs
+```
+
+### Run the Task 01 Web Portal (`http://localhost:5173`)
+```bash
 npm run dev
 ```
-Open `http://localhost:5173` in a browser.
 
-To run the automated unit and UI integration tests and production build:
+### Run All Automated Tests & Production Build
 ```bash
-npm test
-npm run build
+npm test          # Runs Task 01 workflow/UI tests + Task 02 Supertest API tests
+npm run test:api  # Runs Task 02 API tests only
+npm run build     # Builds production frontend bundle
 ```
 
-### 2. Python Dataset Validator & Workflow Tests
-Requirements: Python 3.9+ and `pandas`.
+### Run Python Dataset Validator & Permission Tests
 ```bash
 pip install pandas
 python src/validate_dataset.py
 python src/test_workflow.py
 ```
 
-## Source Fields & Data Integrity
-`application_id`, `role`, `status`, `submitted_date`, and `reviewer_role` are retained exactly as supplied. `application_id` values are preserved as text (`^APPLICATION-[0-9]{4}$`). Although `data/data-dictionary.csv` describes `submitted_date` as ISO date/time, all 24 supplied practice values are placeholders (`Submitted Date 1` through `Submitted Date 5`). These values are preserved and explicitly flagged (`submitted_date_not_iso_placeholder_preserved`); no dates are fabricated or silently converted.
+---
 
-## Assumptions & Decisions
+## Original-to-Output Workflow & Data Integrity
+- Source files (`data/practice-data-original.csv`, `data/mock-input.json`, and `Task 2/`) are preserved untouched.
+- The API initializes its working JSON store at `output/api-applications.json` from the supplied 24 synthetic records.
+- `application_id` values are preserved as text (`^APPLICATION-[0-9]{4}$`).
+- Placeholder `submitted_date` values (`Submitted Date 1` through `Submitted Date 5`) are preserved verbatim and flagged (`submitted_date_not_iso_placeholder_preserved`) rather than fabricated.
+
+## Assumptions & Limitations
 1. `status` values remain strictly `open`, `pending`, and `closed`.
-2. Role-based permissions: `recruiter` may transition statuses (`open -> pending`, `open -> closed`, `pending -> open`, `pending -> closed`, plus idempotent no-op updates); `viewer` is strictly read-only.
-3. `role` values (`owner`, `agent`, `requester`) are preserved but do not drive permissions because the source dictionary does not define their business semantics.
-4. `closed` is terminal and cannot be transitioned to another state.
-5. Candidate states (`draft`, `submitted`, `awaiting_review`, `decision_recorded`, `closed`) are conceptual lifecycle stages; the supplied dataset has no candidate identity, job, resume, or decision fields.
-6. All data is synthetic. No real accounts, production systems, credentials, or personal information are used.
+2. `recruiter` may transition `open <-> pending`, `open -> closed`, `pending -> closed`, and perform idempotent same-state updates; `viewer` is strictly read-only (`403 Forbidden`). These `recruiter`/`viewer` permissions are **simulated** workflow checks and do **not** represent production authentication.
+3. In `PATCH /api/applications/:id/status`, actor role is read from `body.actor_role` or `x-actor-role` header and defaults to `viewer` if omitted (fail-safe read-only default).
+4. `closed` is terminal (`409 Conflict` on outbound transitions).
+5. `role` values (`owner`, `agent`, `requester`) are preserved without driving permissions because their semantics are undefined in `data-dictionary.csv`.
+6. `POST /api/reset` is strictly a local testing utility for reproducibility and is not a production endpoint.
+7. Persistence is local (`output/api-applications.json` for the API, `localStorage` for the frontend); no external database, paid API, real PII, or production credentials are used.
 
-## Validation & Observed Test Results
-- **Vitest (`npm test`)**: 2 test files, 13 tests passed (`src/portal/workflowEngine.test.js` — 8 tests; `src/portal/App.test.jsx` — 5 UI integration tests).
-- **Python Validator (`python src/validate_dataset.py`)**: 24/24 records structurally valid, 0 errors, 24 placeholder dates preserved and flagged.
-- **Python Workflow Tests (`python src/test_workflow.py`)**: 3/3 permission and terminal-state tests passed.
-- **Validation Cases (`T01`–`T06`)**: Recorded in `output/validation-results.csv`, `evidence/validation-run.txt`, and verifiable live in the portal's **Validation & Schema** view.
-
-## Limitations
-- This is a simulated recruitment workflow portal and local demonstration, not a production ATS.
-- Persistence uses browser `localStorage` (resettable via the sidebar's **Reset to 24 Source Records** button); no external backend database, authentication server, or email/file upload service is used.
-- Supplied `submitted_date` values are placeholders, so chronological sorting and SLA metrics are not meaningful.
+## Observed Test Results
+- **Vitest (`npm test`)**: 3 test files, 21/21 tests passed (`src/portal/workflowEngine.test.js` 8/8, `src/portal/App.test.jsx` 5/5, `server/api.test.js` 8/8).
+- **Live API Verification (`node server/verify-live-api.mjs`)**: Verified HTTP `201` (valid create), `400` (empty payload / invalid status), `409` (duplicate ID / closed terminal transition), `200` (recruiter update / list / reset), and `403` (viewer denial), logged in `evidence/api-test-run.txt`.
+- **Python Checks**: `validate_dataset.py` (24/24 valid structure, 24 placeholder date warnings) and `test_workflow.py` (3/3 passed).

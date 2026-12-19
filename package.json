@@ -5,15 +5,19 @@
   "main": "index.js",
   "scripts": {
     "dev": "vite",
+    "api": "node server/index.js",
     "build": "vite build",
     "preview": "vite preview",
-    "test": "vitest run"
+    "test": "vitest run",
+    "test:api": "vitest run server/api.test.js"
   },
   "keywords": [],
   "author": "",
   "license": "ISC",
   "type": "module",
   "dependencies": {
+    "cors": "^2.8.6",
+    "express": "^5.3.0",
     "lucide-react": "^1.94.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
@@ -24,6 +28,7 @@
     "@testing-library/react": "^16.3.3",
     "@vitejs/plugin-react": "^6.3.1",
     "jsdom": "^31.3.0",
+    "supertest": "^7.3.2",
     "tailwindcss": "^4.3.5",
     "vite": "^8.4.4",
     "vitest": "^5.1.2"
