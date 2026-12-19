@@ -6,6 +6,14 @@ export const STORAGE_KEYS = {
   ACTOR_ROLE: 'swynex_recruitment_actor_v1',
 }
 
+export const ORIGINAL_APPLICATION_IDS = new Set(
+  mockInputData.map((item) => item.application_id)
+)
+
+export function isOriginalSourceRecord(applicationId) {
+  return ORIGINAL_APPLICATION_IDS.has(applicationId)
+}
+
 export function getInitialApplications() {
   return mockInputData.map((item) => ({ ...item }))
 }

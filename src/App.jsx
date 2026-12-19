@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react'
+import React, { useState, useEffect, useCallback } from 'react'
 import { Menu, CheckCircle2, AlertTriangle, X } from 'lucide-react'
 import { Sidebar } from './portal/components/Sidebar'
 import { RecruiterDashboard } from './portal/components/RecruiterDashboard'
@@ -15,12 +15,23 @@ import {
   STORAGE_KEYS,
 } from './portal/dataLoader'
 import { attemptTransition } from './portal/workflowEngine'
+import {
+  fetchApplications,
+  createApplicationApi,
+  updateApplicationStatusApi,
+  resetApplicationsApi,
+} from './portal/apiClient'
 
 export default function App() {
   const [applications, setApplications] = useState(() => loadApplications())
   const [auditLog, setAuditLog] = useState(() => loadAuditLog())
   const [actorRole, setActorRole] = useState(() => {
     try {
+      const params = new URLSearchParams(window.location.search)
+      const actorParam = params.get('actor')
+      if (actorParam === 'recruiter' || actorParam === 'viewer') {
+        return actorParam
+      }
       return localStorage.getItem(STORAGE_KEYS.ACTOR_ROLE) || 'recruiter'
     } catch {
       return 'recruiter'
@@ -39,6 +50,30 @@ export default function App() {
   })
   const [mobileOpen, setMobileOpen] = useState(false)
   const [toast, setToast] = useState(null)
+  const [apiMode, setApiMode] = useState('offline')
+  const [apiError, setApiError] = useState(null)
+  const [isSyncing, setIsSyncing] = useState(false)
+
+  const syncFromApi = useCallback(async () => {
+    setIsSyncing(true)
+    try {
+      const data = await fetchApplications()
+      if (Array.isArray(data.records)) {
+        setApplications(data.records)
+        setApiMode('connected')
+        setApiError(null)
+      }
+    } catch (err) {
+      setApiMode('offline')
+      setApiError(err.message || 'Task 02 API unavailable')
+    } finally {
+      setIsSyncing(false)
+    }
+  }, [])
+
+  useEffect(() => {
+    syncFromApi()
+  }, [syncFromApi])
 
   useEffect(() => {
     saveApplications(applications)
@@ -62,9 +97,53 @@ export default function App() {
     return () => clearTimeout(timer)
   }, [toast])
 
-  const handleTransition = (applicationId, newStatus) => {
+  const handleTransition = async (applicationId, newStatus) => {
     const target = applications.find((a) => a.application_id === applicationId)
     if (!target) return
+
+    if (apiMode === 'connected') {
+      try {
+        const res = await updateApplicationStatusApi(
+          applicationId,
+          newStatus,
+          actorRole
+        )
+        const entry = {
+          id: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+          application_id: applicationId,
+          actor: actorRole,
+          from: target.status,
+          to: newStatus,
+          ok: true,
+          message: res.message || `ACCEPTED: ${target.status}->${newStatus}`,
+          timestamp: new Date().toLocaleTimeString(),
+        }
+        setAuditLog((prev) => [entry, ...prev])
+        await syncFromApi()
+        setToast({
+          ok: true,
+          text: `${applicationId}: ${entry.message}`,
+        })
+      } catch (err) {
+        const errMsg = err.message || 'Transition denied'
+        const entry = {
+          id: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+          application_id: applicationId,
+          actor: actorRole,
+          from: target.status,
+          to: newStatus,
+          ok: false,
+          message: errMsg,
+          timestamp: new Date().toLocaleTimeString(),
+        }
+        setAuditLog((prev) => [entry, ...prev])
+        setToast({
+          ok: false,
+          text: `${applicationId}: ${errMsg}`,
+        })
+      }
+      return
+    }
 
     const result = attemptTransition(target, actorRole, newStatus)
     const entry = {
@@ -96,7 +175,37 @@ export default function App() {
     })
   }
 
-  const handleAddApplication = (newRecord) => {
+  const handleAddApplication = async (newRecord) => {
+    if (apiMode === 'connected') {
+      try {
+        await createApplicationApi(newRecord)
+        await syncFromApi()
+        setAuditLog((prev) => [
+          {
+            id: `${Date.now()}-create`,
+            application_id: newRecord.application_id,
+            actor: 'candidate (simulated)',
+            from: 'draft',
+            to: newRecord.status,
+            ok: true,
+            message: `ACCEPTED: created application with status ${newRecord.status}`,
+            timestamp: new Date().toLocaleTimeString(),
+          },
+          ...prev,
+        ])
+        setToast({
+          ok: true,
+          text: `Created ${newRecord.application_id} (${newRecord.status}) via API`,
+        })
+      } catch (err) {
+        setToast({
+          ok: false,
+          text: `${newRecord.application_id}: ${err.message}`,
+        })
+      }
+      return
+    }
+
     setApplications((prev) => [newRecord, ...prev])
     setAuditLog((prev) => [
       {
@@ -117,7 +226,23 @@ export default function App() {
     })
   }
 
-  const handleResetData = () => {
+  const handleResetData = async () => {
+    if (apiMode === 'connected') {
+      try {
+        await resetApplicationsApi()
+        await syncFromApi()
+        setAuditLog([])
+        setSelectedAppId(null)
+        setToast({
+          ok: true,
+          text: 'Reset API store to original 24 supplied synthetic records.',
+        })
+        return
+      } catch {
+        // Fallback to local reset
+      }
+    }
+
     const fresh = getInitialApplications()
     setApplications(fresh)
     setAuditLog([])
@@ -234,6 +359,10 @@ export default function App() {
               applications={applications}
               actorRole={actorRole}
               auditLog={auditLog}
+              apiMode={apiMode}
+              apiError={apiError}
+              isSyncing={isSyncing}
+              onRetryApi={syncFromApi}
               onTransition={handleTransition}
               onSelectApplication={handleSelectApplication}
               onNavigate={handleNavigate}

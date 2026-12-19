@@ -1,18 +1,20 @@
 import React from 'react'
 import { render, screen, fireEvent, within } from '@testing-library/react'
 import '@testing-library/jest-dom'
-import { describe, it, expect, beforeEach } from 'vitest'
+import { describe, it, expect, beforeEach, vi } from 'vitest'
 import App from '../App'
 
 describe('Recruitment Portal UI & End-to-End Workflows', () => {
   beforeEach(() => {
     localStorage.clear()
+    vi.spyOn(globalThis, 'fetch').mockRejectedValue(new Error('Offline in test'))
   })
 
   it('renders Recruiter Dashboard with 24 supplied applications and executes recruiter transition', () => {
     render(<App />)
     expect(screen.getByText('Recruiter Review Dashboard')).toBeInTheDocument()
-    expect(screen.getByText('24')).toBeInTheDocument()
+    const totalCard = screen.getByText('Total Applications').closest('button')
+    expect(within(totalCard).getByText('24')).toBeInTheDocument()
 
     // APPLICATION-0001 starts as pending; click -> open
     const row = screen.getByText('APPLICATION-0001').closest('tr')
