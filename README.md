@@ -27,10 +27,22 @@ A complete, GitHub-ready Recruitment Portal covering **Task 01 (Candidate & Recr
   - **Recruiter Review & Role-Based Permissions**: Displays `Application ID` (with `New` badge distinguishing newly created synthetic records from the 24 original records), `Source Role`, `Current Status`, `Reviewer Role`, `Submitted Date` (with `Placeholder` flag), workflow actions, and `Details` view. `closed` records are locked as `Terminal`, and `viewer` transitions are rejected.
 - **Task 03 Tests, Validation & Evidence**: `src/portal/RecruiterDashboard.test.jsx`, `output/task03-validation-results.csv`, `evidence/task03-test-run.txt`, `evidence/task03-recruiter-dashboard-live.png`, `evidence/task03-recruiter-viewer-mode.png`
 
+### Task 04 — QA Testing & Production Demo
+- **Comprehensive QA Suite (`server/qa-task04.test.js`)**:
+  - **Valid Workflow**: `open -> pending`, `pending -> open`, `open -> closed`, `pending -> closed`.
+  - **Invalid Transitions**: `closed -> open` (`409`), `closed -> pending` (`409`), unknown status (`400`), missing status (`400`), non-existent ID (`404`).
+  - **Unauthorized Access**: `viewer` status updates (`403 Forbidden`), omitted actor failing safe to `viewer`.
+  - **Input Validation**: Empty `{}` (`400`), missing required fields (`400`), duplicate ID (`409`), invalid enums (`400`), malformed JSON (`400`).
+  - **Dashboard & API Consistency**: Counts and combined `?status=&search=` filters verified after transitions.
+- **Production Demo Serving (`server/app.js`, `.env.example`)**:
+  - Express serves the production Vite bundle (`dist/`) alongside `/api/*` on a single origin (`npm run build && npm start` → `http://localhost:3001`).
+- **Task 04 Deliverables & Evidence**: `output/task04-validation-results.csv`, `evidence/task04-test-run.txt`, `evidence/task04-working-demo.png`, `evidence/task04-unauthorized-access.png`, `evidence/task04-invalid-transitions.png`, `SWYNEX_Task_04_QA_Report_and_Demo.docx`
+
 ### Supplied Inputs (Unchanged)
 - Task 01: `data/`
 - Task 02: `Task 2/`
 - Task 03: `Task 3/`
+- Task 04: `Task 4/`
 
 ---
 
@@ -42,7 +54,24 @@ Requirements: **Node.js 18+** and **npm** (plus **Python 3.9+** & `pandas` for t
 npm install
 ```
 
-### Run the Integrated App (API + Frontend)
+### Run the Production Demo (Single-Origin Full-Stack)
+Build the frontend and start Express to serve both the React UI and `/api/*` on `http://localhost:3001`:
+```bash
+npm run build
+npm start
+```
+See `.env.example` for environment variables (`PORT=3001`, `VITE_API_BASE_URL=/api`). No secrets or external credentials are required.
+
+### Deploy Public Demo on Render (`render.yaml`)
+A Render Blueprint is included at `render.yaml`:
+- **Runtime**: Node.js (`>=18.0.0`)
+- **Build Command**: `npm ci --include=dev && npm run build`
+- **Start Command**: `npm start`
+- **Health Check Path**: `/api/health`
+- **Environment Variables**: `NODE_ENV=production`, `VITE_API_BASE_URL=/api`
+- **Public Demo URL**: *Pending Render account authorization and deployment (do not claim a public URL until deployed and verified).*
+
+### Run the Integrated App in Development Mode (API + Frontend)
 Start the Task 02 Express API (`http://localhost:3001`) in one terminal:
 ```bash
 npm run api

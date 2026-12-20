@@ -1,3 +1,6 @@
+import fs from 'node:fs'
+import path from 'node:path'
+import { fileURLToPath } from 'node:url'
 import express from 'express'
 import cors from 'cors'
 import {
@@ -6,6 +9,10 @@ import {
   isIsoDate,
 } from '../src/portal/workflowEngine.js'
 import { createJsonStore } from './store.js'
+
+const __filename = fileURLToPath(import.meta.url)
+const __dirname = path.dirname(__filename)
+const DIST_DIR = path.resolve(__dirname, '..', 'dist')
 
 export function createApp(options = {}) {
   const store = options.store || createJsonStore(options.storePath)
@@ -176,6 +183,13 @@ export function createApp(options = {}) {
       count: records.length,
     })
   })
+
+  if (fs.existsSync(path.join(DIST_DIR, 'index.html'))) {
+    app.use(express.static(DIST_DIR))
+    app.get(/^(?!\/api).*/, (_req, res) => {
+      res.sendFile(path.join(DIST_DIR, 'index.html'))
+    })
+  }
 
   return app
 }
